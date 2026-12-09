@@ -1,16 +1,48 @@
 #include "Tarot.hpp"
+#include "Arquivo.hpp"
 #include <iostream>
 #include <string>
 #include <vector>
+#include <stdexcept>
 #include <cstdlib>
 #include <ctime>
 #include <chrono>
+
+// Le uma linha da entrada. Devolve false quando a entrada acabou.
+static bool lerLinha(std::string& linha) {
+    if (!std::getline(std::cin, linha)) {
+        return false;
+    }
+    if (!linha.empty() && linha[linha.size() - 1] == '\r') {
+        linha.erase(linha.size() - 1);
+    }
+    return true;
+}
+
+// "12" vira 12. Texto que nao e numero ("abc", "2abc") lanca invalid_argument;
+// numero grande demais lanca out_of_range.
+static int lerNumero(const std::string& texto) {
+    std::size_t usados = 0;
+    int numero = std::stoi(texto, &usados);
+    if (usados != texto.size()) {
+        throw std::invalid_argument("sobrou texto depois do numero");
+    }
+    return numero;
+}
 
 int main() {
     std::srand(static_cast<unsigned int>(
         std::chrono::high_resolution_clock::now().time_since_epoch().count()));
 
     Tarot tarot;
+    Arquivo arquivo("leituras.txt");
+
+    try {
+        arquivo.carregar(tarot);
+        std::cout << "Leituras anteriores carregadas: " << tarot.getHistorico().size() << "\n";
+    } catch (const std::exception& e) {
+        std::cout << "Aviso: " << e.what() << "\nComecando com o historico vazio.\n";
+    }
 
     while (true) {
         std::cout << "\nTarot - leitura de tarot\n";
@@ -21,39 +53,51 @@ int main() {
         std::cout << "0. Sair\n";
         std::cout << "Opcao: ";
 
+        std::string entrada;
+        if (!lerLinha(entrada)) {
+            break;  // fim da entrada: sai como se fosse a opcao 0
+        }
+
         int opcao;
-        if (!(std::cin >> opcao)) {
-            std::cin.clear();
-            std::cin.ignore(10000, '\n');
+        try {
+            opcao = lerNumero(entrada);
+        } catch (const std::exception& e) {
             std::cout << "Opcao invalida.\n";
             continue;
         }
-        std::cin.ignore(10000, '\n');
 
         if (opcao == 0) {
-            std::cout << "Ate logo!\n";
             break;
         } else if (opcao == 1) {
             std::cout << "Tema (1-amor 2-carreira 3-familia): ";
+            std::string textoTema;
+            if (!lerLinha(textoTema)) {
+                break;
+            }
             int tema;
-            if (!(std::cin >> tema)) {
-                std::cin.clear();
-                std::cin.ignore(10000, '\n');
+            try {
+                tema = lerNumero(textoTema);
+            } catch (const std::exception& e) {
                 std::cout << "Tema invalido.\n";
                 continue;
             }
-            std::cin.ignore(10000, '\n');
 
             std::string pergunta;
             std::cout << "Pergunta: ";
-            std::getline(std::cin, pergunta);
-
-            if (!tarot.criarLeitura(tema, pergunta)) {
-                if (tema < 1 || tema > 3) {
-                    std::cout << "Tema invalido.\n";
-                } else {
-                    std::cout << "Pergunta vazia. Tente novamente.\n";
+            if (!lerLinha(pergunta)) {
+                break;
+            }
+            while (pergunta.empty()) {
+                std::cout << "Pergunta vazia. Tente novamente.\nPergunta: ";
+                if (!lerLinha(pergunta)) {
+                    break;
                 }
+            }
+
+            try {
+                tarot.criarLeitura(tema, pergunta);
+            } catch (const std::exception& e) {
+                std::cout << e.what() << "\n";
                 continue;
             }
 
@@ -81,17 +125,19 @@ int main() {
         } else if (opcao == 3) {
             std::string nome;
             std::cout << "Nome da carta: ";
-            std::getline(std::cin, nome);
+            if (!lerLinha(nome)) {
+                break;
+            }
 
-            const Carta* carta = tarot.buscarCarta(nome);
-            if (carta == 0) {
-                std::cout << "Carta nao encontrada.\n";
-            } else {
-                std::cout << carta->getNome() << " (" << carta->getCategoria() << ")\n";
-                std::cout << "Significado geral: " << carta->getSignificadoGeral() << "\n";
-                std::cout << "Amor: " << carta->significadoParaTema("amor") << "\n";
-                std::cout << "Carreira: " << carta->significadoParaTema("carreira") << "\n";
-                std::cout << "Familia: " << carta->significadoParaTema("familia") << "\n";
+            try {
+                const Carta& carta = tarot.buscarCarta(nome);
+                std::cout << carta.getNome() << " (" << carta.getCategoria() << ")\n";
+                std::cout << "Significado geral: " << carta.getSignificadoGeral() << "\n";
+                std::cout << "Amor: " << carta.significadoParaTema("amor") << "\n";
+                std::cout << "Carreira: " << carta.significadoParaTema("carreira") << "\n";
+                std::cout << "Familia: " << carta.significadoParaTema("familia") << "\n";
+            } catch (const std::exception& e) {
+                std::cout << e.what() << "\n";
             }
         } else if (opcao == 4) {
             std::vector<Carta> ordenadas = tarot.baralhoOrdenado();
@@ -102,6 +148,13 @@ int main() {
             std::cout << "Opcao invalida.\n";
         }
     }
+
+    try {
+        arquivo.salvar(tarot);
+    } catch (const std::exception& e) {
+        std::cout << "Erro ao salvar: " << e.what() << "\n";
+    }
+    std::cout << "Ate logo!\n";
 
     return 0;
 }

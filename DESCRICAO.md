@@ -49,7 +49,7 @@ Mostra: as 22 cartas em ordem de numero do arcano. Usa sort + operator<.
 2. Toda leitura começa pela escolha do tema (1-amor, 2-carreira, 3-família); a pergunta só é lida depois do tema.
 3. Cada leitura sorteia 3 cartas diferentes, uma para cada posição, nesta ordem: 1ª = passado, 2ª = presente, 3ª = futuro.
 4. Uma carta pode sair em leituras diferentes; o que não pode é repetir na mesma leitura.
-5. O histórico guarda todas as leituras da sessão e some ao fechar o programa (ainda não há arquivos) .
+5. O histórico guarda todas as leituras da sessão.
 6. A busca por carta exige o nome exatamente como está no baralho (ex.: "O Sol").
 
 ## Quando algo dá errado

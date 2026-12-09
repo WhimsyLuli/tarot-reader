@@ -5,6 +5,7 @@ pergunta teste
 1
 1
 
+pergunta depois da vazia
 3
 Carta Inexistente
 2

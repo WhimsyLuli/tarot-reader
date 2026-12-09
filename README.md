@@ -95,7 +95,31 @@ No Windows/PowerShell: `.\sistema.exe`
 ```bash
 ./sistema < exemplos/cenario1.txt
 ./sistema < exemplos/cenario2.txt
+./sistema < exemplos/cenario3_entradas_invalidas.txt
+rm -f leituras.txt
+./sistema < exemplos/cenario4_sem_arquivo.txt
 ```
+No PowerShell (que não aceita `<`):
+```powershell
+Get-Content exemplos\cenario1.txt | .\sistema.exe
+Get-Content exemplos\cenario2.txt | .\sistema.exe
+Get-Content exemplos\cenario3_entradas_invalidas.txt | .\sistema.exe
+Remove-Item leituras.txt -ErrorAction SilentlyContinue
+Get-Content exemplos\cenario4_sem_arquivo.txt | .\sistema.exe
+```
+
+- `cenario3_entradas_invalidas.txt`: texto onde se espera número (menu e
+  tema), número grande demais e pergunta com `;`. O programa avisa e volta
+  ao menu, sem encerrar.
+- `cenario4_sem_arquivo.txt`: rodado depois de apagar `leituras.txt`. O
+  histórico começa vazio, uma leitura é feita e, ao sair, o arquivo é criado.
+
+### Arquivo de dados
+
+O histórico é salvo em `leituras.txt` ao sair e carregado ao iniciar (se o
+arquivo não existir, o programa começa vazio). Uma leitura por linha:
+`numero;tema;pergunta;passado;presente;futuro`. As cartas são guardadas pelo
+nome. O arquivo está no `.gitignore`. A versão gráfica não usa o arquivo.
 
 ### 4. Versão gráfica (desafio, opcional)
 ```bash
@@ -103,3 +127,22 @@ g++ -std=c++11 -Wall -Wextra src/Carta.cpp src/Baralho.cpp src/LeituraTarot.cpp 
 ./sistema_gui
 ```
 No Windows/PowerShell: `.\sistema_gui.exe`
+
+## Evolução
+
+### Arquivo
+- O que pedi à IA: salvar e carregar os dados da leitura em arquivo.
+- O que encontrei ao ler o código (ela fez o que eu pedi? algo veio
+  diferente?): sim. criou a classe arquivo.
+
+### Exceções
+- O que pedi à IA: que avaliasse erros de entrada que poderiam quebrar o código.
+- O que encontrei ao ler o código (onde lança, onde trata, o que o usuário vê):
+algumas questões como: Pergunta vazia voltava ao menu, mas a DESCRICAO dizia para pedir de novo,
+Se a entrada acabasse sem "0", o programa antigo ficava preso para sempre.
+
+### Revisão
+- O que a IA apontou, e os dois problemas que corrigi: 
+foram duas correções: a pergunta vazia que agora pede de novo e o ; na pergunta.
+- Um problema que a IA apontou e eu não corrigi, e por quê (ou, se ela só
+  acertou, uma coisa que ela errou): O modelo colocou try/catch dentro do Arquivo.cpp, contra a regra do AGENTS.md, mas depois percebeu e corrigiu.

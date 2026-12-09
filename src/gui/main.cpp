@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <chrono>
+#include <stdexcept>
 
 static Tarot tarot;
 
@@ -153,14 +154,13 @@ static void TelaPergunta() {
     AppendChar(perguntaBuf, perguntaLen, 256);
 
     if (Button(30, 145, 140, 42, "Confirmar")) {
-        if (perguntaBuf[0] == '\0') {
-            statusMsg = "Pergunta vazia. Tente novamente.";
-        } else if (!tarot.criarLeitura(temaEscolhido, perguntaBuf)) {
-            statusMsg = "Tema invalido.";
-        } else {
+        try {
+            tarot.criarLeitura(temaEscolhido, perguntaBuf);
             perguntaBuf[0] = '\0'; perguntaLen = 0;
             current = SCR_RESULTADO;
             statusMsg.clear();
+        } catch (const std::exception& e) {
+            statusMsg = e.what();
         }
     }
     if (Button(190, 145, 120, 42, "Voltar")) { current = SCR_TEMA; statusMsg.clear(); }
@@ -222,12 +222,13 @@ static void TelaBuscar() {
     DrawTextBox(30, 65, 420, 32, buscaBuf);
     AppendChar(buscaBuf, buscaLen, 256);
     if (Button(30, 115, 120, 40, "Buscar")) {
-        cartaBuscada = tarot.buscarCarta(buscaBuf);
-        if (cartaBuscada == nullptr) {
-            statusMsg = "Carta nao encontrada.";
-        } else {
+        try {
+            cartaBuscada = &tarot.buscarCarta(buscaBuf);
             statusMsg.clear();
             current = SCR_BUSCAR_RES;
+        } catch (const std::exception& e) {
+            cartaBuscada = nullptr;
+            statusMsg = e.what();
         }
     }
     if (Button(170, 115, 120, 40, "Voltar")) { current = SCR_MENU; statusMsg.clear(); }

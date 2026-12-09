@@ -1,0 +1,12 @@
+abc
+99999999999
+1
+xyz
+1
+2abc
+1
+1
+pergunta;com;separador
+4x
+2
+0
